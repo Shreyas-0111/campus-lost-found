@@ -1,0 +1,23 @@
+# docker compose up --build   -> MongoDB + ML service + API. Run the React app with `npm run dev` in /frontend.
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+    ports: ["27017:27017"]
+  ml-service:
+    build: ./ml-service
+    ports: ["8000:8000"]
+  backend:
+    build: ./backend
+    depends_on: [mongo, ml-service]
+    environment:
+      MONGO_URI: mongodb://mongo:27017/campus_lost_found
+      ML_SERVICE_URL: http://ml-service:8000
+      JWT_SECRET: change-me
+      STAFF_SIGNUP_CODE: campus-staff-2026
+      CLIENT_ORIGIN: http://localhost:5173
+    volumes: [uploads:/app/uploads]
+    ports: ["5000:5000"]
+volumes:
+  mongo-data:
+  uploads:
